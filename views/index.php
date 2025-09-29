@@ -1,117 +1,52 @@
 <?php
-require_once __DIR__ . '/../config/database.php'; 
-require_once __DIR__ . '/../models/contactos.php'; 
+require_once __DIR__ . '/../controllers/contactosController.php';
 
-
-$action = $_GET['action'] ?? 'index'; 
-$id = $_GET['id'] ?? ''; 
-
-
-$contacto = new contacto(); 
-
-
-$mensaje = $_GET['mensaje'] ?? ''; 
-$error = $_GET['error'] ?? ''; 
-
-
-switch($action) { 
-    case 'crear': 
-        header("Location: crear.php"); 
-        exit(); /
-        break;
-        
-    case 'editar': 
-        header("Location: editar.php?id=" . $id); 
-        exit(); 
-        break;
-        
-    case 'eliminar': 
-        if($id && $usuario->eliminar($id)) { 
-            header("Location: index.php?mensaje=contacto eliminado exitosamente"); 
-        } else { 
-            header("Location: index.php?error=Error al eliminar contacto"); 
-        }
-        exit(); 
-        break;
-        
-    case 'index': 
-    default: 
-       
-        $contactos = $contacto->obtenerTodos(); 
-        break;
-}
+$controller = new ContactosController();
+$contactos = $controller->index();
 ?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8"> 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
-    <title>Sistema de contactos</title> 
-    
-     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"> 
+    <meta charset="UTF-8">
+    <title>Agenda de Contactos</title>
+    <style>
+        table { border-collapse: collapse; width: 80%; margin: 20px auto; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+        th { background: #f4f4f4; }
+        a { text-decoration: none; padding: 5px 10px; border-radius: 4px; }
+        .btn-crear { background: green; color: white; }
+        .btn-editar { background: orange; color: white; }
+        .btn-eliminar { background: red; color: white; }
+    </style>
 </head>
 <body>
-    <div class="container mt-4"> 
-        <h1 class="mb-4">Sistema de Gestión de contactos</h1> 
-        
-        
-        <?php if(!empty($mensaje)): ?> 
-            <div class="alert alert-success"><?= htmlspecialchars($mensaje) ?></div> 
-        <?php endif; ?>
-        
-        <?php if(!empty($error)): ?> 
-            <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div> 
-        <?php endif; ?>
-        
-        
-        <a href="index.php?action=crear" class="btn btn-success mb-3">+ Nuevo contacto</a> 
-        
-        
-        <table class="table table-striped table-hover"> 
-            <thead class="table-dark"> 
-                <tr>
-                    <th>ID</th> 
-                    <th>Nombre</th> 
-                    <th>Telefono</th> 
-                    <th>Direccion</th> 
-                    <th>Correo</th>
-                    <th>Fecha Creación</th> 
-                    <th>Acciones</th> 
-                </tr>
-            </thead>
-            <tbody>
-                <?php if(!empty($contactos)): ?> 
-                    <?php foreach($contactos as $contact): ?> 
-                        <tr>
-                            <td><?= $user['id'] ?></td> 
-                            <td><?= htmlspecialchars($contact['nombre']) ?></td>
-                            <td><?= htmlspecialchars($contact['telefono']) ?></td> 
-                            <td><?= htmlspecialchars($contact['direccion']) ?></td> 
-                            <td><?= htmlspecialchars($contact['correo']) ?></td>
-                            <td><?= date('d/m/Y H:i', strtotime($user['fecha_creacion'])) ?></td> 
-                            <td>
-                                <a href="index.php?action=editar&id=<?= $user['id'] ?>" class="btn btn-warning btn-sm">Editar</a> 
-                                <a href="index.php?action=eliminar&id=<?= $user['id'] ?>" 
-                                   class="btn btn-danger btn-sm" 
-                                   onclick="return confirmarEliminacion('<?= htmlspecialchars($contact['nombre']) ?>')">Eliminar</a> 
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                <?php else: ?> 
-                    <tr>
-                        <td colspan="6" class="text-center text-muted">No hay contactos registrados</td> 
-                    </tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
+    <h2 style="text-align:center;">Agenda de Contactos</h2>
+    <div style="text-align:center; margin-bottom:15px;">
+        <a href="crear.php" class="btn-crear">Crear nuevo contacto</a>
     </div>
-
-    
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script> 
-    <script>
-        function confirmarEliminacion(nombre) { 
-            return confirm('¿Está seguro de eliminar al contacto "' + nombre + '"?\nEsta acción no se puede deshacer.'); 
-        }
-    </script>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Teléfono</th>
+            <th>Dirección</th>
+            <th>Correo</th>
+            <th>Acciones</th>
+        </tr>
+        <?php foreach ($contactos as $c): ?>
+        <tr>
+            <td><?= $c['id'] ?></td>
+            <td><?= $c['nombre'] ?></td>
+            <td><?= $c['telefono'] ?></td>
+            <td><?= $c['direccion'] ?></td>
+            <td><?= $c['correo'] ?></td>
+            <td>
+                <a href="editar.php?id=<?= $c['id'] ?>" class="btn-editar">✏ Editar</a>
+                <a href="eliminar.php?id=<?= $c['id'] ?>" class="btn-eliminar" 
+                   onclick="return confirm('¿Seguro que deseas eliminar este contacto?')">🗑 Eliminar</a>
+            </td>
+        </tr>
+        <?php endforeach; ?>
+    </table>
 </body>
 </html>

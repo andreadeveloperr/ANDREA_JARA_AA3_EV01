@@ -5,23 +5,29 @@ class Database {
 
     private $db_name = "libreta";
 
-    private $db_name = "root";
+    private $username = "root";
 
     private $password = "";
 
-    private $conn;
+    private $conn = null;
 
-    public function conectar(): void {
-        $this->conn=null;
-        try{
-            $dsn="mysql:host=".$this->host.";dbname=".$this->db_name . ";charset+utf8";
-            $this->conn=new PDO($dsn, $this->username, $this->password);
-            $this->conn->setAttribute(attribute: PDO::ATTR_ERRMODE, value: PDO::ERRMODE_EXCEPTION);
-            $this->conn->exec(statement: "set names utf8");
+    public function conectar() {
+        $this->conn = null;
+        try {
+           
+            $this->conn = new PDO(
+                "mysql:host=" . $this->host . ";dbname=" . $this->db_name, 
+                $this->username, 
+                $this->password
+        );
+           
+
+            $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            $this->conn->exec("set names utf8");
 
 
-        }catch(PDOExeption $e){
-            echo "Error de conexion: ".$e->getMessage();
+        }catch(PDOException $exception) {
+            echo "Error de conexion: " . $exception->getMessage();
 
         }
         return $this->conn;

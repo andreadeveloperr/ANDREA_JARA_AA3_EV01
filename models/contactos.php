@@ -1,74 +1,65 @@
 <?php
-require_once __DIR__ . '/ ../config/database.php';
-
-class contactos{
+class Contacto {
     private $conn;
     private $table = "contactos";
 
-    public function _construct(){
-        $database = new Database();
-        $this->conn = $database->conectar();
-
+    public function __construct($db) {
+        $this->conn = $db;
     }
 
-    public function obtenerTodos(): void{
-        $query="SELECT * FROM " . $this->table . "ORDER BY id DESC";
-        $stmt = $this->conn->prepare(query: $query);
+    
+    public function obtenerTodos() {
+        $query = "SELECT * FROM " . $this->table;
+        $stmt = $this->conn->prepare($query);
         $stmt->execute();
-        return $stmt->fetchAll(mode: PDO::FETCH_ASSOC);
-
-
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function crear($nombre,$telefono,$direccion,$correo): void {
-        $query = "INSERT INTO" . $this->table . "(nombre,telefono,direccion,correo,fecha_creacion) VALUES (:nombre, :telefono, :direccion, :correo, NOW())";
-        $stmt = $this->conn->prepare(query: $query);
-        $stmt->bindParam(param: "nombre", var: &$nombre);
-        $stmt->bindParam(param: "telefono", var: &$telefono);
-        $stmt->bindParam(param: "direccion", var: &$direccion);
-        $stmt->bindParam(param: "correo", var: &$correo);
-        return $stmt->execute();
-
-
-  }
-
-public function obtenerPorId($id): mixed {
-        $query = "SELECT * FROM" . $this->table . " WHERE id = :id";
-        $stmt = $this->conn->prepare(query: $query);
-        $stmt->bindParam(param: "id", var: &$id);
+    
+    public function obtenerPorId($id) {
+        $query = "SELECT * FROM " . $this->table . " WHERE id = :id";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(":id", $id);
         $stmt->execute();
-        return $stmt->fetch(mode: PDO::FETCH_ASSOC);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
 
+    
+    public function crear($nombre, $telefono, $direccion, $correo) {
+        $query = "INSERT INTO " . $this->table . " (nombre, telefono, direccion, correo) 
+                  VALUES (:nombre, :telefono, :direccion, :correo)";
+        $stmt = $this->conn->prepare($query);
 
+        $stmt->bindParam(":nombre", $nombre);
+        $stmt->bindParam(":telefono", $telefono);
+        $stmt->bindParam(":direccion", $direccion);
+        $stmt->bindParam(":correo", $correo);
 
-}
-
-
-
-  public function actualizar($nombre,$telefono,$direccion,$correo): bool {
-        $query = "INSERT INTO" . $this->table . " SET nombre = :nombre, telefono = :telefono, direccion = :direccion, correo = :correo WHERE id = :id";
-        $stmt = $this->conn->prepare(query: $query);
-        $stmt->bindParam(param: "id", var: &$id);
-        $stmt->bindParam(param: "nombre", var: &$nombre);
-        $stmt->bindParam(param: "telefono", var: &$telefono);
-        $stmt->bindParam(param: "direccion", var: &$direccion);
-        $stmt->bindParam(param: "correo", var: &$correo);
         return $stmt->execute();
+    }
 
+    
+    public function editar($id, $nombre, $telefono, $direccion, $correo) {
+        $query = "UPDATE " . $this->table . " 
+                  SET nombre = :nombre, telefono = :telefono, direccion = :direccion, correo = :correo
+                  WHERE id = :id";
+        $stmt = $this->conn->prepare($query);
 
+        $stmt->bindParam(":id", $id);
+        $stmt->bindParam(":nombre", $nombre);
+        $stmt->bindParam(":telefono", $telefono);
+        $stmt->bindParam(":direccion", $direccion);
+        $stmt->bindParam(":correo", $correo);
 
-
-  
-}
-public function eliminar($id): bool{
-        $query = "DELETE FROM" . $this->table . " WHERE id = :id";
-        $stmt = $this->conn->prepare(query: $query);
-        $stmt->bindParam(param: "id", var: &$id);
         return $stmt->execute();
+    }
+
+    
+    public function eliminar($id) {
+        $query = "DELETE FROM " . $this->table . " WHERE id = :id";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(":id", $id);
+        return $stmt->execute();
+    }
 }
-
-
-}
-
-
 ?>
